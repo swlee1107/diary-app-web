@@ -8,6 +8,7 @@
  * last-write-wins timestamps.
  */
 import { deleteDB, openDB, type DBSchema, type IDBPDatabase } from "idb";
+import type { Conflict, SnapshotCapsule, SnapshotEntry } from "./merge";
 
 export interface EntryRow {
   entry_date: string; // 'YYYY-MM-DD', primary key
@@ -46,14 +47,32 @@ interface DiaryDB extends DBSchema {
     key: string;
     value: { uuid: string; deleted_at: string };
   };
+  conflicts: {
+    key: number;
+    value: ConflictRecord;
+    indexes: {};
+  };
   meta: {
     key: string;
     value: { key: string; value: unknown };
   };
 }
 
+/** A preserved merge loser (desktop keeps these under backups/conflicts/). */
+export interface ConflictRecord {
+  id?: number;
+  created_at: string;
+  kind: string;
+  key: string;
+  winner: string;
+  loser_side: string;
+  loser_updated_at: string | null;
+  loser_content: string;
+  remote_device: string;
+}
+
 const DB_NAME = "diary-app-web";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbPromise: Promise<IDBPDatabase<DiaryDB>> | null = null;
 
@@ -84,6 +103,9 @@ function getDb(): Promise<IDBPDatabase<DiaryDB>> {
         if (!db.objectStoreNames.contains("deleted_capsules")) {
           db.createObjectStore("deleted_capsules", { keyPath: "uuid" });
         }
+        if (!db.objectStoreNames.contains("conflicts")) {
+          db.createObjectStore("conflicts", { keyPath: "id", autoIncrement: true });
+        }
         if (!db.objectStoreNames.contains("meta")) {
           db.createObjectStore("meta", { keyPath: "key" });
         }
@@ -95,9 +117,18 @@ function getDb(): Promise<IDBPDatabase<DiaryDB>> {
 
 /** UTC timestamp "YYYY-MM-DD HH:MM:SS.mmm" (SQLite datetime('now') format
  * with milliseconds for finer last-write-wins resolution; plain string
- * comparison stays consistent with the desktop's second-precision stamps). */
+ * comparison stays consistent with the desktop's second-precision stamps).
+ * Monotonic within this tab: two saves issued in the same millisecond are
+ * guaranteed strictly increasing stamps (clock skew aside). */
+let lastStampMs = 0;
+
 export function nowUtc(): string {
-  const d = new Date();
+  let ms = Date.now();
+  if (ms <= lastStampMs) {
+    ms = lastStampMs + 1;
+  }
+  lastStampMs = ms;
+  const d = new Date(ms);
   const p = (n: number) => String(n).padStart(2, "0");
   return (
     `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ` +
@@ -296,4 +327,195 @@ export async function recordDeletedCapsules(map: Record<string, string>): Promis
     }
   }
   await tx.done;
+}
+
+// --- sync apply (ports of src/db.py remote-write functions) -----------------
+
+/** Every entry row including trashed ones (snapshot input, date order). */
+export async function listAllEntries(): Promise<EntryRow[]> {
+  const db = await getDb();
+  const all = await db.getAll("entries");
+  return all.sort((a, b) => (a.entry_date < b.entry_date ? -1 : a.entry_date > b.entry_date ? 1 : 0));
+}
+
+/** Insert/update a remote-winning entry. Faithful port of apply_remote_entry:
+ * INSERT preserves the remote timestamps (so other devices tie against the
+ * same stamp instead of ping-ponging), UPDATE stamps local apply time, and
+ * identical content signatures are a no-op (idempotent re-merge). */
+export async function applyRemoteEntry(entry: SnapshotEntry): Promise<boolean> {
+  const db = await getDb();
+  const tx = db.transaction(["entries", "deleted_dates"], "readwrite");
+  const store = tx.objectStore("entries");
+  const existing = await store.get(entry.entry_date);
+  const sigNew = `${entry.content}\u0000${entry.mood ?? ""}\u0000${entry.tags ?? ""}\u0000${entry.deleted_at}`;
+  let written = false;
+  if (!existing) {
+    const now = nowUtc();
+    await store.put({
+      entry_date: entry.entry_date,
+      content: entry.content,
+      mood: entry.mood ?? null,
+      tags: entry.tags ?? null,
+      created_at: entry.updated_at ?? now,
+      updated_at: entry.updated_at ?? now,
+      deleted_at: entry.deleted_at,
+    });
+    written = true;
+  } else {
+    const sigOld = `${existing.content}\u0000${existing.mood ?? ""}\u0000${existing.tags ?? ""}\u0000${existing.deleted_at}`;
+    if (sigOld !== sigNew) {
+      await store.put({
+        ...existing,
+        content: entry.content,
+        mood: entry.mood ?? null,
+        tags: entry.tags ?? null,
+        deleted_at: entry.deleted_at,
+        updated_at: nowUtc(),
+      });
+      written = true;
+    }
+  }
+  if (written) {
+    // Accepted as newer than any purge: drop the stale tombstone so the
+    // row/tombstone invariant holds (no delete+re-add churn on next sync).
+    await tx.objectStore("deleted_dates").delete(entry.entry_date);
+  }
+  await tx.done;
+  return written;
+}
+
+/** Upsert a tombstone keeping the newer of the two timestamps. */
+async function upsertTombstone(
+  storeName: "deleted_dates" | "deleted_capsules",
+  key: string,
+  deletedAt: string | null | undefined,
+): Promise<void> {
+  const db = await getDb();
+  const tx = db.transaction(storeName, "readwrite");
+  const stamp = deletedAt ?? nowUtc();
+  const existing = await tx.store.get(key);
+  if (!existing || existing.deleted_at < stamp) {
+    if (storeName === "deleted_dates") {
+      await tx.store.put({ entry_date: key, deleted_at: stamp });
+    } else {
+      await tx.store.put({ uuid: key, deleted_at: stamp });
+    }
+  }
+  await tx.done;
+}
+
+/** Record an entry purge tombstone (remote stamp kept unless we have newer). */
+export async function recordDateTombstone(entryDate: string, deletedAt?: string | null): Promise<void> {
+  await upsertTombstone("deleted_dates", entryDate, deletedAt);
+}
+
+/** Record a capsule tombstone (same timestamp rules). */
+export async function recordCapsuleTombstone(uuid: string, deletedAt?: string | null): Promise<void> {
+  await upsertTombstone("deleted_capsules", uuid, deletedAt);
+}
+
+/** Hard-delete the entry for a date and record its tombstone atomically.
+ * Returns true when a local row was removed. Port of apply_date_deletion. */
+export async function applyDateDeletion(entryDate: string, deletedAt?: string | null): Promise<boolean> {
+  const db = await getDb();
+  const tx = db.transaction(["entries", "deleted_dates"], "readwrite");
+  const existing = await tx.objectStore("entries").get(entryDate);
+  await tx.objectStore("entries").delete(entryDate);
+  const stamp = deletedAt ?? nowUtc();
+  const tomb = await tx.objectStore("deleted_dates").get(entryDate);
+  if (!tomb || tomb.deleted_at < stamp) {
+    await tx.objectStore("deleted_dates").put({ entry_date: entryDate, deleted_at: stamp });
+  }
+  await tx.done;
+  return existing !== undefined;
+}
+
+/** Hard-delete a capsule by uuid and record its tombstone atomically.
+ * Port of apply_capsule_deletion. */
+export async function applyCapsuleDeletion(uuid: string, deletedAt?: string | null): Promise<boolean> {
+  const db = await getDb();
+  const tx = db.transaction(["capsules", "deleted_capsules"], "readwrite");
+  const existing = await tx.objectStore("capsules").get(uuid);
+  await tx.objectStore("capsules").delete(uuid);
+  const stamp = deletedAt ?? nowUtc();
+  const tomb = await tx.objectStore("deleted_capsules").get(uuid);
+  if (!tomb || tomb.deleted_at < stamp) {
+    await tx.objectStore("deleted_capsules").put({ uuid, deleted_at: stamp });
+  }
+  await tx.done;
+  return existing !== undefined;
+}
+
+/** Remove entry+capsule tombstones older than `days`. Returns removed count. */
+export async function pruneTombstones(days = 90): Promise<number> {
+  const cutoffMs = Date.now() - days * 24 * 3600 * 1000;
+  const cutoff = new Date(cutoffMs);
+  const p = (n: number) => String(n).padStart(2, "0");
+  const stamp =
+    `${cutoff.getUTCFullYear()}-${p(cutoff.getUTCMonth() + 1)}-${p(cutoff.getUTCDate())} ` +
+    `${p(cutoff.getUTCHours())}:${p(cutoff.getUTCMinutes())}:${p(cutoff.getUTCSeconds())}`;
+  const db = await getDb();
+  let removed = 0;
+  const tx = db.transaction(["deleted_dates", "deleted_capsules"], "readwrite");
+  for (const storeName of ["deleted_dates", "deleted_capsules"] as const) {
+    const rows = await tx.objectStore(storeName).getAll();
+    for (const row of rows) {
+      if (row.deleted_at < stamp) {
+        await tx.objectStore(storeName).delete(storeName === "deleted_dates" ? (row as { entry_date: string }).entry_date : (row as { uuid: string }).uuid);
+        removed += 1;
+      }
+    }
+  }
+  await tx.done;
+  return removed;
+}
+
+/** Set opened=true for a capsule (monotonic). Returns true if it changed. */
+export async function markCapsuleOpenedByUuid(uuid: string): Promise<boolean> {
+  const db = await getDb();
+  const row = await db.get("capsules", uuid);
+  if (!row || row.opened) {
+    return false;
+  }
+  await db.put("capsules", { ...row, opened: true });
+  return true;
+}
+
+/** Insert or update a capsule by uuid, decided by the merge engine: straight
+ * overwrite of open_date/content/title/opened, created_at kept when absent.
+ * Port of upsert_capsule_by_uuid. */
+export async function upsertCapsuleByUuid(capsule: SnapshotCapsule): Promise<boolean> {
+  const db = await getDb();
+  const existing = await db.get("capsules", capsule.uuid);
+  await db.put("capsules", {
+    uuid: capsule.uuid,
+    open_date: capsule.open_date,
+    content: capsule.content,
+    title: capsule.title ?? null,
+    created_at: capsule.created_at ?? existing?.created_at ?? nowUtc(),
+    opened: Boolean(capsule.opened),
+  });
+  return true;
+}
+
+/** Preserve a merge loser (desktop parity: backups/conflicts/ files). */
+export async function saveConflictRecord(conflict: Conflict): Promise<void> {
+  const db = await getDb();
+  await db.add("conflicts", {
+    created_at: nowUtc(),
+    kind: conflict.kind,
+    key: conflict.key,
+    winner: conflict.winner,
+    loser_side: conflict.loser_side,
+    loser_updated_at: conflict.loser_updated_at,
+    loser_content: conflict.loser_content,
+    remote_device: conflict.remote_device,
+  });
+}
+
+/** All preserved conflicts, newest first. */
+export async function listConflicts(): Promise<ConflictRecord[]> {
+  const db = await getDb();
+  const rows = await db.getAll("conflicts");
+  return rows.sort((a, b) => ((a.created_at ?? "") < (b.created_at ?? "") ? 1 : -1));
 }

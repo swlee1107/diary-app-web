@@ -62,6 +62,14 @@ const EN: Record<string, string> = {
   "클라이언트 ID": "Client ID",
   "클라이언트 ID를 입력하세요 (Google Cloud OAuth 웹 클라이언트)": "Paste your client ID (Google Cloud OAuth web client)",
   "클라이언트 ID가 필요합니다": "A client ID is required",
+  "Google Drive에 연결되지 않았습니다": "Not connected to Google Drive",
+  "연결 중…": "Connecting…",
+  "동기화 상태": "Sync status",
+  "충돌 보관": "Preserved conflicts",
+  "동기화 안내": "How sync works",
+  "각 기기는 자기 스냅샷을 Drive appDataFolder에 올리고, 서로의 스냅샷을 병합합니다. 데이터는 여러분의 Google 계정에만 저장됩니다": "Each device uploads its own snapshot to your Drive appDataFolder and merges the others'. Data stays in your Google account only",
+  "구글 연결이 해제되었습니다": "Signed out of Google",
+  "연결됨": "Connected",
   "앱 정보": "About",
   "버전": "Version",
   "일기 데이터는 이 브라우저와 내 Google Drive에만 저장됩니다": "Diary data lives only in this browser and your own Google Drive",
@@ -98,4 +106,13 @@ export function setLang(next: Lang): void {
 export function t(ko: string): string {
   if (lang === "ko") return ko;
   return EN[ko] ?? ko;
+}
+
+/** t() with {placeholder} substitution (desktop tr().format() parity). */
+export function tFormat(ko: string, params: Record<string, string | number>): string {
+  let text = t(ko);
+  for (const [key, value] of Object.entries(params)) {
+    text = text.replaceAll(`{${key}}`, String(value));
+  }
+  return text;
 }

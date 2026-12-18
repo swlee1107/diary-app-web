@@ -380,3 +380,31 @@ button:disabled {
   padding: 8px;
   margin: 6px 0;
 }
+
+.sync-field {
+  display: block;
+  margin: 8px 0;
+}
+
+.sync-field .field-label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.sync-note {
+  line-height: 1.45;
+}
+
+.sync-status {
+  font-size: 0.9rem;
+  margin: 8px 0 2px;
+  min-height: 1.2em;
+  overflow-wrap: anywhere;
+}
+
+.sync-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}

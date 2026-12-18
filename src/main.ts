@@ -1,5 +1,10 @@
 import "./app.css";
 import { t } from "./lib/i18n";
+import { getClientId } from "./config";
+import { getCachedToken, signIn } from "./lib/auth";
+import { getDeviceId } from "./lib/db";
+import { DriveClient } from "./lib/drive";
+import { uploadOnly } from "./lib/sync";
 import { renderCapsules } from "./ui/capsules";
 import { renderDiary } from "./ui/diary";
 import { renderSettings } from "./ui/settings";
@@ -49,6 +54,25 @@ if (app) {
       span.textContent = [t("일기"), t("캡슐"), t("설정")][i] ?? span.textContent;
     });
     render();
+  });
+
+  // Exit-path parity with the desktop: when the tab goes hidden, push our
+  // snapshot without merging (cheap, idempotent, fire-and-forget). Silent
+  // token mode never opens a popup; without a fresh token this is a no-op.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "hidden") {
+      return;
+    }
+    const clientId = getClientId();
+    if (!clientId || getCachedToken() === null) {
+      return;
+    }
+    const client = new DriveClient(() => signIn(clientId, false));
+    void getDeviceId()
+      .then((deviceId) => uploadOnly(client, deviceId))
+      .catch(() => {
+        /* offline / token expired: nothing we can do while hidden */
+      });
   });
 
   render();
