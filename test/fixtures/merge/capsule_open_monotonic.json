@@ -1,0 +1,51 @@
+{
+  "expected": {
+    "capsule_deletions": [],
+    "capsule_inserts": [],
+    "capsule_opens": [
+      "uuid-a"
+    ],
+    "capsule_tombstone_records": [],
+    "conflicts": [],
+    "entry_deletions": [],
+    "entry_upserts": [],
+    "tombstone_records": []
+  },
+  "kind": "merge",
+  "local": {
+    "capsules": [
+      {
+        "content": "비밀 편지",
+        "created_at": null,
+        "open_date": "2031-01-01",
+        "opened": false,
+        "title": null,
+        "uuid": "uuid-a"
+      }
+    ],
+    "deleted_capsules": {},
+    "deleted_dates": {},
+    "device_id": "dev-local",
+    "entries": [],
+    "schema_version": 1,
+    "uploaded_at": null
+  },
+  "remote": {
+    "capsules": [
+      {
+        "content": "비밀 편지",
+        "created_at": null,
+        "open_date": "2031-01-01",
+        "opened": true,
+        "title": null,
+        "uuid": "uuid-a"
+      }
+    ],
+    "deleted_capsules": {},
+    "deleted_dates": {},
+    "device_id": "dev-remote",
+    "entries": [],
+    "schema_version": 1,
+    "uploaded_at": null
+  }
+}

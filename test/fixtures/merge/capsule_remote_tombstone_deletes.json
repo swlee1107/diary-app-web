@@ -1,0 +1,47 @@
+{
+  "expected": {
+    "capsule_deletions": [
+      [
+        "uuid-a",
+        "2026-01-02 09:00:00"
+      ]
+    ],
+    "capsule_inserts": [],
+    "capsule_opens": [],
+    "capsule_tombstone_records": [],
+    "conflicts": [],
+    "entry_deletions": [],
+    "entry_upserts": [],
+    "tombstone_records": []
+  },
+  "kind": "merge",
+  "local": {
+    "capsules": [
+      {
+        "content": "삭제될 캡슐",
+        "created_at": null,
+        "open_date": "2031-01-01",
+        "opened": false,
+        "title": null,
+        "uuid": "uuid-a"
+      }
+    ],
+    "deleted_capsules": {},
+    "deleted_dates": {},
+    "device_id": "dev-local",
+    "entries": [],
+    "schema_version": 1,
+    "uploaded_at": null
+  },
+  "remote": {
+    "capsules": [],
+    "deleted_capsules": {
+      "uuid-a": "2026-01-02 09:00:00"
+    },
+    "deleted_dates": {},
+    "device_id": "dev-remote",
+    "entries": [],
+    "schema_version": 1,
+    "uploaded_at": null
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "expected": {},
+  "input": {
+    "deleted_dates": [],
+    "device_id": "dev-a",
+    "schema_version": 1
+  },
+  "kind": "parse",
+  "ok": false
+}

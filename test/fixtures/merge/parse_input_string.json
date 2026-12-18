@@ -1,0 +1,6 @@
+{
+  "expected": {},
+  "input": "hello",
+  "kind": "parse",
+  "ok": false
+}

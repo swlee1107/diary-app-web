@@ -1,0 +1,10 @@
+{
+  "expected": {},
+  "input": {
+    "device_id": "dev-a",
+    "entries": {},
+    "schema_version": 1
+  },
+  "kind": "parse",
+  "ok": false
+}

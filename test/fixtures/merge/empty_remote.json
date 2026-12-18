@@ -1,0 +1,40 @@
+{
+  "expected": {
+    "capsule_deletions": [],
+    "capsule_inserts": [],
+    "capsule_opens": [],
+    "capsule_tombstone_records": [],
+    "conflicts": [],
+    "entry_deletions": [],
+    "entry_upserts": [],
+    "tombstone_records": []
+  },
+  "kind": "merge",
+  "local": {
+    "capsules": [],
+    "deleted_capsules": {},
+    "deleted_dates": {},
+    "device_id": "dev-local",
+    "entries": [
+      {
+        "content": "로컬만 있음",
+        "deleted_at": null,
+        "entry_date": "2026-01-01",
+        "mood": "😊",
+        "tags": null,
+        "updated_at": "2026-01-01 09:00:00"
+      }
+    ],
+    "schema_version": 1,
+    "uploaded_at": null
+  },
+  "remote": {
+    "capsules": [],
+    "deleted_capsules": {},
+    "deleted_dates": {},
+    "device_id": "dev-remote",
+    "entries": [],
+    "schema_version": 1,
+    "uploaded_at": null
+  }
+}

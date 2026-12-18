@@ -1,0 +1,79 @@
+{
+  "expected": {
+    "capsules": [
+      {
+        "content": "편지",
+        "created_at": "2026-01-01 09:00:00",
+        "open_date": "2031-01-01",
+        "opened": false,
+        "title": "제목",
+        "uuid": "uuid-a"
+      }
+    ],
+    "deleted_capsules": {
+      "uuid-b": "2026-01-03 09:00:00"
+    },
+    "deleted_dates": {
+      "2026-01-05": "2026-01-03 09:00:00"
+    },
+    "device_id": "dev-a",
+    "entries": [
+      {
+        "content": "일기",
+        "deleted_at": null,
+        "entry_date": "2026-01-01",
+        "mood": "😊",
+        "tags": "태그",
+        "updated_at": "2026-01-01 09:00:00"
+      },
+      {
+        "content": "휴지통",
+        "deleted_at": "2026-01-03 09:00:00",
+        "entry_date": "2026-01-02",
+        "mood": null,
+        "tags": null,
+        "updated_at": null
+      }
+    ],
+    "schema_version": 1,
+    "uploaded_at": "2026-01-01 09:00:00"
+  },
+  "input": {
+    "capsules": [
+      {
+        "content": "편지",
+        "created_at": "2026-01-01 09:00:00",
+        "open_date": "2031-01-01",
+        "opened": false,
+        "title": "제목",
+        "uuid": "uuid-a"
+      }
+    ],
+    "deleted_capsules": {
+      "uuid-b": "2026-01-03 09:00:00"
+    },
+    "deleted_dates": {
+      "2026-01-05": "2026-01-03 09:00:00"
+    },
+    "device_id": "dev-a",
+    "entries": [
+      {
+        "content": "일기",
+        "deleted_at": null,
+        "entry_date": "2026-01-01",
+        "mood": "😊",
+        "tags": "태그",
+        "updated_at": "2026-01-01 09:00:00"
+      },
+      {
+        "content": "휴지통",
+        "deleted_at": "2026-01-03 09:00:00",
+        "entry_date": "2026-01-02"
+      }
+    ],
+    "schema_version": 1,
+    "uploaded_at": "2026-01-01 09:00:00"
+  },
+  "kind": "parse",
+  "ok": true
+}

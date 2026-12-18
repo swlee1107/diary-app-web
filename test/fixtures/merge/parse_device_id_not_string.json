@@ -1,0 +1,9 @@
+{
+  "expected": {},
+  "input": {
+    "device_id": 42,
+    "schema_version": 1
+  },
+  "kind": "parse",
+  "ok": false
+}

@@ -1,0 +1,192 @@
+{
+  "expected": {
+    "capsule_deletions": [],
+    "capsule_inserts": [
+      {
+        "content": "새 캡슐",
+        "created_at": null,
+        "open_date": "2031-01-01",
+        "opened": false,
+        "title": null,
+        "uuid": "uuid-d"
+      }
+    ],
+    "capsule_opens": [
+      "uuid-a"
+    ],
+    "capsule_tombstone_records": [
+      [
+        "uuid-e",
+        "2026-01-03 09:00:00"
+      ]
+    ],
+    "conflicts": [
+      {
+        "key": "2026-01-02",
+        "kind": "entry",
+        "loser_content": "로컬 옛말",
+        "loser_side": "local",
+        "loser_updated_at": "2026-01-01 09:00:00",
+        "remote_device": "dev-remote",
+        "winner": "remote",
+        "winner_content": "원격 새말",
+        "winner_updated_at": "2026-01-05 09:00:00"
+      },
+      {
+        "key": "2026-01-09",
+        "kind": "entry",
+        "loser_content": "원격 옛말",
+        "loser_side": "remote",
+        "loser_updated_at": "2026-01-01 09:00:00",
+        "remote_device": "dev-remote",
+        "winner": "local",
+        "winner_content": "부활 일기",
+        "winner_updated_at": "2026-01-09 09:00:00"
+      }
+    ],
+    "entry_deletions": [],
+    "entry_upserts": [
+      {
+        "content": "원격 새말",
+        "deleted_at": null,
+        "entry_date": "2026-01-02",
+        "mood": null,
+        "tags": null,
+        "updated_at": "2026-01-05 09:00:00"
+      },
+      {
+        "content": "원격 새 일기",
+        "deleted_at": null,
+        "entry_date": "2026-01-04",
+        "mood": null,
+        "tags": null,
+        "updated_at": "2026-01-05 09:00:00"
+      }
+    ],
+    "tombstone_records": [
+      [
+        "2026-01-08",
+        "2026-01-03 09:00:00"
+      ]
+    ]
+  },
+  "kind": "merge",
+  "local": {
+    "capsules": [
+      {
+        "content": "열릴 캡슐",
+        "created_at": null,
+        "open_date": "2031-01-01",
+        "opened": false,
+        "title": null,
+        "uuid": "uuid-a"
+      },
+      {
+        "content": "삭제될 캡슐",
+        "created_at": null,
+        "open_date": "2031-01-01",
+        "opened": false,
+        "title": null,
+        "uuid": "uuid-b"
+      }
+    ],
+    "deleted_capsules": {
+      "uuid-c": "2026-01-03 09:00:00"
+    },
+    "deleted_dates": {
+      "2026-01-07": "2026-01-03 09:00:00"
+    },
+    "device_id": "dev-local",
+    "entries": [
+      {
+        "content": "로컬 유지",
+        "deleted_at": null,
+        "entry_date": "2026-01-01",
+        "mood": null,
+        "tags": null,
+        "updated_at": "2026-01-01 09:00:00"
+      },
+      {
+        "content": "로컬 옛말",
+        "deleted_at": null,
+        "entry_date": "2026-01-02",
+        "mood": null,
+        "tags": null,
+        "updated_at": "2026-01-01 09:00:00"
+      },
+      {
+        "content": "삭제될 일기",
+        "deleted_at": null,
+        "entry_date": "2026-01-03",
+        "mood": null,
+        "tags": null,
+        "updated_at": "2026-01-01 09:00:00"
+      },
+      {
+        "content": "부활 일기",
+        "deleted_at": null,
+        "entry_date": "2026-01-09",
+        "mood": null,
+        "tags": null,
+        "updated_at": "2026-01-09 09:00:00"
+      }
+    ],
+    "schema_version": 1,
+    "uploaded_at": null
+  },
+  "remote": {
+    "capsules": [
+      {
+        "content": "열릴 캡슐",
+        "created_at": null,
+        "open_date": "2031-01-01",
+        "opened": true,
+        "title": null,
+        "uuid": "uuid-a"
+      },
+      {
+        "content": "새 캡슐",
+        "created_at": null,
+        "open_date": "2031-01-01",
+        "opened": false,
+        "title": null,
+        "uuid": "uuid-d"
+      }
+    ],
+    "deleted_capsules": {
+      "uuid-e": "2026-01-03 09:00:00"
+    },
+    "deleted_dates": {
+      "2026-01-08": "2026-01-03 09:00:00"
+    },
+    "device_id": "dev-remote",
+    "entries": [
+      {
+        "content": "원격 새말",
+        "deleted_at": null,
+        "entry_date": "2026-01-02",
+        "mood": null,
+        "tags": null,
+        "updated_at": "2026-01-05 09:00:00"
+      },
+      {
+        "content": "원격 새 일기",
+        "deleted_at": null,
+        "entry_date": "2026-01-04",
+        "mood": null,
+        "tags": null,
+        "updated_at": "2026-01-05 09:00:00"
+      },
+      {
+        "content": "원격 옛말",
+        "deleted_at": null,
+        "entry_date": "2026-01-09",
+        "mood": null,
+        "tags": null,
+        "updated_at": "2026-01-01 09:00:00"
+      }
+    ],
+    "schema_version": 1,
+    "uploaded_at": null
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "expected": {
+    "capsule_deletions": [],
+    "capsule_inserts": [],
+    "capsule_opens": [],
+    "capsule_tombstone_records": [],
+    "conflicts": [
+      {
+        "key": "2026-01-01",
+        "kind": "entry",
+        "loser_content": "로컬 옛말",
+        "loser_side": "local",
+        "loser_updated_at": "2026-01-01 09:00:00",
+        "remote_device": "dev-remote",
+        "winner": "remote",
+        "winner_content": "원격 새말",
+        "winner_updated_at": "2026-01-02 09:00:00"
+      }
+    ],
+    "entry_deletions": [],
+    "entry_upserts": [
+      {
+        "content": "원격 새말",
+        "deleted_at": null,
+        "entry_date": "2026-01-01",
+        "mood": null,
+        "tags": null,
+        "updated_at": "2026-01-02 09:00:00"
+      }
+    ],
+    "tombstone_records": []
+  },
+  "kind": "merge",
+  "local": {
+    "capsules": [],
+    "deleted_capsules": {},
+    "deleted_dates": {},
+    "device_id": "dev-local",
+    "entries": [
+      {
+        "content": "로컬 옛말",
+        "deleted_at": null,
+        "entry_date": "2026-01-01",
+        "mood": null,
+        "tags": null,
+        "updated_at": "2026-01-01 09:00:00"
+      }
+    ],
+    "schema_version": 1,
+    "uploaded_at": null
+  },
+  "remote": {
+    "capsules": [],
+    "deleted_capsules": {},
+    "deleted_dates": {},
+    "device_id": "dev-remote",
+    "entries": [
+      {
+        "content": "원격 새말",
+        "deleted_at": null,
+        "entry_date": "2026-01-01",
+        "mood": null,
+        "tags": null,
+        "updated_at": "2026-01-02 09:00:00"
+      }
+    ],
+    "schema_version": 1,
+    "uploaded_at": null
+  }
+}

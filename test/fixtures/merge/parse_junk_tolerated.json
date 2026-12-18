@@ -1,0 +1,80 @@
+{
+  "expected": {
+    "capsules": [
+      {
+        "content": "",
+        "created_at": null,
+        "open_date": "",
+        "opened": true,
+        "title": null,
+        "uuid": "uuid-a"
+      }
+    ],
+    "deleted_capsules": {
+      "uuid-b": "2026-01-05 09:00:00"
+    },
+    "deleted_dates": {
+      "2026-01-04": "2026-01-05 09:00:00"
+    },
+    "device_id": "dev-a",
+    "entries": [
+      {
+        "content": "",
+        "deleted_at": null,
+        "entry_date": "2026-01-01",
+        "mood": null,
+        "tags": null,
+        "updated_at": null
+      },
+      {
+        "content": "정상",
+        "deleted_at": null,
+        "entry_date": "2026-01-02",
+        "mood": null,
+        "tags": null,
+        "updated_at": null
+      }
+    ],
+    "schema_version": 1,
+    "uploaded_at": null
+  },
+  "input": {
+    "capsules": [
+      {
+        "content": null,
+        "open_date": 5,
+        "opened": "yes",
+        "uuid": "uuid-a"
+      }
+    ],
+    "deleted_capsules": {
+      "": "무시됨",
+      "uuid-b": "2026-01-05 09:00:00"
+    },
+    "deleted_dates": {
+      "": "무시됨",
+      "2026-01-03": 5,
+      "2026-01-04": "2026-01-05 09:00:00"
+    },
+    "device_id": "dev-a",
+    "entries": [
+      {
+        "content": 42,
+        "deleted_at": {},
+        "entry_date": "2026-01-01",
+        "mood": 0,
+        "tags": [],
+        "updated_at": null
+      },
+      {
+        "content": "정상",
+        "entry_date": "2026-01-02",
+        "extra_junk": "무시"
+      }
+    ],
+    "schema_version": 1,
+    "uploaded_at": 42
+  },
+  "kind": "parse",
+  "ok": true
+}
