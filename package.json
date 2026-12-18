@@ -1,0 +1,22 @@
+{
+  "name": "diary-app-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Mobile web companion for diary-app: diary + time capsules, synced via your own Google Drive (PWA)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.4"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true
+  }
+}
