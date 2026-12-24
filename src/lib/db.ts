@@ -174,7 +174,9 @@ export async function getEntry(entryDate: string): Promise<EntryRow | undefined>
   return db.get("entries", entryDate);
 }
 
-/** Create or update an entry, stamping created_at/updated_at. */
+/** Create or update an entry, stamping created_at/updated_at. Explicit
+ * stamps passed by the caller win (desktop importer parity: seeded/fixture
+ * rows keep their original timestamps); ordinary saves are stamped now. */
 export async function putEntry(
   entry: Partial<EntryRow> & { entry_date: string },
 ): Promise<EntryRow> {
@@ -187,10 +189,10 @@ export async function putEntry(
     content: entry.content ?? existing?.content ?? "",
     mood: entry.mood !== undefined ? entry.mood : (existing?.mood ?? null),
     tags: entry.tags !== undefined ? entry.tags : (existing?.tags ?? null),
-    created_at: existing?.created_at ?? now,
-    updated_at: now,
+    created_at: entry.created_at ?? existing?.created_at ?? now,
     // cleared_at style writes pass deleted_at explicitly; ordinary saves keep it.
     deleted_at: entry.deleted_at !== undefined ? entry.deleted_at : (existing?.deleted_at ?? null),
+    updated_at: entry.updated_at ?? now,
   };
   await tx.store.put(row);
   await tx.done;

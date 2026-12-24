@@ -23,7 +23,7 @@ export default defineConfig({
         short_name: "Diary",
         description:
           "Time capsules and daily notes, synced through your own Google Drive",
-        lang: "ko",
+        lang: "en",
         start_url: "/diary-app-web/",
         scope: "/diary-app-web/",
         display: "standalone",

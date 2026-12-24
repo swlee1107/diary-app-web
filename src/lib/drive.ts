@@ -10,6 +10,7 @@
  * the desktop's refresh-on-401.
  */
 import { clearCachedToken } from "./auth";
+import { tFormat } from "./i18n";
 import type { SnapshotFile, SnapshotTransport } from "./sync";
 
 const DRIVE_BASE = "https://www.googleapis.com";
@@ -42,7 +43,7 @@ export class DriveClient implements SnapshotTransport {
     }
     if (!resp.ok) {
       const detail = (await resp.text().catch(() => "")).slice(0, 200);
-      throw new Error(`Drive API 오류 (HTTP ${resp.status}): ${detail}`);
+      throw new Error(tFormat("Drive API 오류 (HTTP {status}): {detail}", { status: resp.status, detail }));
     }
     return resp;
   }

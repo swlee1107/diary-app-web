@@ -12,6 +12,8 @@
  * and treated as an injectable boundary (globalThis.google) for tests.
  */
 
+import { t } from "./i18n";
+
 const GSI_SCRIPT_SRC = "https://accounts.google.com/gsi/client";
 const SCOPE = "https://www.googleapis.com/auth/drive.appdata";
 const CACHE_KEY = "gdrive_token";
@@ -109,7 +111,7 @@ export function loadGsiScript(): Promise<void> {
   }
   scriptPromise = new Promise<void>((resolve, reject) => {
     if (typeof document === "undefined") {
-      reject(new Error("GIS 스크립트를 로드할 수 없습니다 (브라우저 아님)"));
+      reject(new Error(t("GIS 스크립트를 로드할 수 없습니다 (브라우저 아님)")));
       return;
     }
     const script = document.createElement("script");
@@ -119,7 +121,7 @@ export function loadGsiScript(): Promise<void> {
     script.onload = () => resolve();
     script.onerror = () => {
       scriptPromise = null; // allow a retry (offline -> online)
-      reject(new Error("GIS 스크립트 로드 실패"));
+      reject(new Error(t("GIS 스크립트 로드 실패")));
     };
     document.head.appendChild(script);
   });
@@ -134,7 +136,7 @@ let pendingSignIn: ((resolve: (token: string) => void, reject: (err: Error) => v
 function runTokenClient(clientId: string, interactive: boolean): Promise<string> {
   const oauth2 = gsi();
   if (oauth2 === undefined) {
-    return Promise.reject(new Error("Google 로그인이 아직 준비되지 않았습니다"));
+    return Promise.reject(new Error(t("Google 로그인이 아직 준비되지 않았습니다")));
   }
   return new Promise<string>((resolve, reject) => {
     let settled = false;
@@ -147,7 +149,7 @@ function runTokenClient(clientId: string, interactive: boolean): Promise<string>
         }
         settled = true;
         if (response.error || !response.access_token) {
-          reject(new Error(response.error ?? "토큰을 받지 못했습니다"));
+          reject(new Error(response.error ?? t("토큰을 받지 못했습니다")));
         } else {
           cacheToken(response.access_token, response.expires_in ?? 3600);
           resolve(response.access_token);
@@ -171,7 +173,7 @@ function runTokenClient(clientId: string, interactive: boolean): Promise<string>
  * instead if the user has not signed in recently enough. */
 export async function signIn(clientId: string, interactive = true): Promise<string> {
   if (!clientId) {
-    throw new Error("클라이언트 ID가 필요합니다");
+    throw new Error(t("클라이언트 ID가 필요합니다"));
   }
   const cached = getCachedToken();
   if (isFresh(cached)) {

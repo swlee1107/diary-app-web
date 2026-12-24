@@ -24,6 +24,8 @@
  * `diary-app/tools/export_merge_fixtures.py` (see test/merge.test.ts).
  */
 
+import { t, tFormat } from "./i18n";
+
 export const SNAPSHOT_VERSION = 1;
 
 export class SnapshotError extends Error {
@@ -160,18 +162,18 @@ function pyTruthy(value: unknown): boolean {
 function asList(value: unknown, label: string): unknown[] {
   if (value == null) return [];
   if (!Array.isArray(value)) {
-    throw new SnapshotError(`스냅샷의 ${label} 필드는 배열이어야 합니다`);
+    throw new SnapshotError(tFormat("스냅샷의 {label} 필드는 배열이어야 합니다", { label }));
   }
   return value;
 }
 
 function requiredStr(raw: unknown, key: string, label: string): string {
   if (!isRecord(raw)) {
-    throw new SnapshotError(`스냅샷의 ${label} 항목 형식이 올바르지 않습니다`);
+    throw new SnapshotError(tFormat("스냅샷의 {label} 항목 형식이 올바르지 않습니다", { label }));
   }
   const value = raw[key];
   if (typeof value !== "string" || value === "") {
-    throw new SnapshotError(`스냅샷의 ${label} 항목에 ${key}가 없습니다`);
+    throw new SnapshotError(tFormat("스냅샷의 {label} 항목에 {key}가 없습니다", { label, key }));
   }
   return value;
 }
@@ -186,7 +188,7 @@ function optStr(raw: unknown, key: string, fallback: string | null = null): stri
 function strMap(value: unknown, label: string): Record<string, string> {
   if (value == null) return {};
   if (!isRecord(value)) {
-    throw new SnapshotError(`스냅샷의 ${label} 필드는 객체여야 합니다`);
+    throw new SnapshotError(tFormat("스냅샷의 {label} 필드는 객체여야 합니다", { label }));
   }
   const out: Record<string, string> = {};
   for (const [key, ts] of Object.entries(value)) {
@@ -199,17 +201,20 @@ function strMap(value: unknown, label: string): Record<string, string> {
 
 export function snapshotFromDict(data: unknown): Snapshot {
   if (!isRecord(data)) {
-    throw new SnapshotError("스냅샷 형식이 올바르지 않습니다 (객체가 아님)");
+    throw new SnapshotError(t("스냅샷 형식이 올바르지 않습니다 (객체가 아님)"));
   }
   const version = data.schema_version;
   if (typeof version !== "number" || !Number.isInteger(version) || version > SNAPSHOT_VERSION) {
     throw new SnapshotError(
-      `지원하지 않는 스냅샷 버전입니다: ${String(version)} (이 앱은 v${SNAPSHOT_VERSION})`,
+      tFormat("지원하지 않는 스냅샷 버전입니다: {version} (이 앱은 v{max})", {
+        version: String(version),
+        max: SNAPSHOT_VERSION,
+      }),
     );
   }
   const deviceId = data.device_id;
   if (typeof deviceId !== "string" || deviceId === "") {
-    throw new SnapshotError("스냅샷에 device_id가 없습니다");
+    throw new SnapshotError(t("스냅샷에 device_id가 없습니다"));
   }
 
   const entries: Record<string, SnapshotEntry> = {};

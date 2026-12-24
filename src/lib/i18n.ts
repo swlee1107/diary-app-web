@@ -1,7 +1,8 @@
 /**
- * Korean/English UI strings. Korean is the source language (mirroring the
- * desktop app's src/i18n.py): t() returns the string itself for ko, or the
- * English mapping when available. Choice persists in localStorage.
+ * Korean/English UI strings (mirroring the desktop app's src/i18n.py): the
+ * Korean strings are the source keys; t() maps them to English. English is
+ * the default display language for the public page — Korean is an explicit
+ * choice persisted in localStorage.
  */
 
 export type Lang = "ko" | "en";
@@ -87,10 +88,42 @@ const EN: Record<string, string> = {
   "편지 내용을 입력하세요": "Write your letter",
   "열람 날짜를 선택하세요": "Choose the open date",
   "첫 일기": "First entry",
+
+  // Sync engine status messages (lib/sync.ts)
+  "클라우드 스냅샷 목록 가져오는 중…": "Fetching cloud snapshots…",
+  "{did} 기기 스냅샷 병합 중…": "Merging snapshot from device {did}…",
+  "변경 사항 클라우드에 올리는 중…": "Uploading changes to the cloud…",
+  "신규 {n}편": "{n} new",
+  "수정 {n}편": "{n} updated",
+  "삭제 {n}편": "{n} deleted",
+  "캡슐 {n}개": "{n} capsules",
+  "캡슐 열람 {n}개": "{n} capsules opened",
+  "캡슐 삭제 {n}개": "{n} capsules deleted",
+  "변경 사항 없음": "No changes",
+  "(오류 {n}건)": "({n} errors)",
+
+  // Snapshot validation errors (lib/merge.ts)
+  "스냅샷의 {label} 필드는 배열이어야 합니다": "Snapshot field {label} must be an array",
+  "스냅샷의 {label} 항목 형식이 올바르지 않습니다": "Snapshot item {label} has an invalid type",
+  "스냅샷의 {label} 항목에 {key}가 없습니다": "Snapshot item {label} is missing {key}",
+  "스냅샷의 {label} 필드는 객체여야 합니다": "Snapshot field {label} must be an object",
+  "스냅샷 형식이 올바르지 않습니다 (객체가 아님)": "Malformed snapshot (not an object)",
+  "지원하지 않는 스냅샷 버전입니다: {version} (이 앱은 v{max})":
+    "Unsupported snapshot version: {version} (this app supports up to v{max})",
+  "스냅샷에 device_id가 없습니다": "Snapshot has no device_id",
+
+  // Auth errors (lib/auth.ts)
+  "GIS 스크립트를 로드할 수 없습니다 (브라우저 아님)": "Cannot load the GIS script (not a browser)",
+  "GIS 스크립트 로드 실패": "Failed to load the GIS script",
+  "Google 로그인이 아직 준비되지 않았습니다": "Google sign-in is not ready yet",
+  "토큰을 받지 못했습니다": "Did not receive a token",
+
+  // Drive transport (lib/drive.ts)
+  "Drive API 오류 (HTTP {status}): {detail}": "Drive API error (HTTP {status}): {detail}",
 };
 
 let lang: Lang =
-  (typeof localStorage !== "undefined" && localStorage.getItem("lang") === "en" ? "en" : "ko");
+  (typeof localStorage !== "undefined" && localStorage.getItem("lang") === "ko" ? "ko" : "en");
 
 export function getLang(): Lang {
   return lang;

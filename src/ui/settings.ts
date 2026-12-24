@@ -161,7 +161,7 @@ export function renderSettings(root: HTMLElement): void {
 
   root.querySelectorAll<HTMLButtonElement>(".lang-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      setLang((btn.dataset.lang as "ko" | "en") ?? "ko");
+      setLang((btn.dataset.lang as "ko" | "en") ?? "en");
       syncLangButtons();
       // Re-render the whole app so every label switches language.
       document.dispatchEvent(new CustomEvent("app:rerender"));

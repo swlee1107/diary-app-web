@@ -43,6 +43,7 @@ import {
   type Snapshot,
   type SnapshotEntry,
 } from "./merge";
+import { t, tFormat } from "./i18n";
 
 /** Drive transport surface the engine needs (implemented by lib/drive.ts). */
 export interface SnapshotFile {
@@ -269,7 +270,7 @@ export async function syncOnce(
   deviceId: string,
   onStatus?: (message: string) => void,
 ): Promise<SyncReport> {
-  onStatus?.("클라우드 스냅샷 목록 가져오는 중…");
+  onStatus?.(t("클라우드 스냅샷 목록 가져오는 중…"));
   const remoteFiles = await client.listSnapshots();
   const state = await loadSyncState();
   const report = emptyReport();
@@ -282,7 +283,7 @@ export async function syncOnce(
     if (state.seen_modified_times[did] === info.modifiedTime) {
       continue; // unchanged since we last merged it
     }
-    onStatus?.(`${did} 기기 스냅샷 병합 중…`);
+    onStatus?.(tFormat("{did} 기기 스냅샷 병합 중…", { did }));
     let remote: Snapshot;
     try {
       remote = snapshotFromDict(await client.download(info.id));
@@ -305,7 +306,7 @@ export async function syncOnce(
     state.seen_modified_times[did] = info.modifiedTime;
   }
 
-  onStatus?.("변경 사항 클라우드에 올리는 중…");
+  onStatus?.(t("변경 사항 클라우드에 올리는 중…"));
   const fileId = remoteFiles[deviceId]?.id;
   const payload = toDict(await snapshotFromDb(deviceId));
   const newHash = await snapshotHash(payload);
@@ -349,15 +350,15 @@ export async function uploadOnly(client: SnapshotTransport, deviceId: string): P
 export function reportSummary(report: SyncReport): string {
   const c = report.counts;
   const bits: string[] = [];
-  if (c.entries_added) bits.push(`신규 ${c.entries_added}편`);
-  if (c.entries_updated) bits.push(`수정 ${c.entries_updated}편`);
-  if (c.entries_deleted) bits.push(`삭제 ${c.entries_deleted}편`);
-  if (c.capsules_added) bits.push(`캡슐 ${c.capsules_added}개`);
-  if (c.capsules_opened) bits.push(`캡슐 열람 ${c.capsules_opened}개`);
-  if (c.capsules_deleted) bits.push(`캡슐 삭제 ${c.capsules_deleted}개`);
-  let text = bits.length > 0 ? bits.join(" · ") : "변경 사항 없음";
+  if (c.entries_added) bits.push(tFormat("신규 {n}편", { n: c.entries_added }));
+  if (c.entries_updated) bits.push(tFormat("수정 {n}편", { n: c.entries_updated }));
+  if (c.entries_deleted) bits.push(tFormat("삭제 {n}편", { n: c.entries_deleted }));
+  if (c.capsules_added) bits.push(tFormat("캡슐 {n}개", { n: c.capsules_added }));
+  if (c.capsules_opened) bits.push(tFormat("캡슐 열람 {n}개", { n: c.capsules_opened }));
+  if (c.capsules_deleted) bits.push(tFormat("캡슐 삭제 {n}개", { n: c.capsules_deleted }));
+  let text = bits.length > 0 ? bits.join(" · ") : t("변경 사항 없음");
   if (report.errors.length > 0) {
-    text += ` (오류 ${report.errors.length}건)`;
+    text += ` ${tFormat("(오류 {n}건)", { n: report.errors.length })}`;
   }
   return text;
 }
